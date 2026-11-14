@@ -18,14 +18,11 @@ spec:
         fsGroup: 1111
         # See: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/#configure-volume-permission-and-ownership-change-policy-for-pods
         fsGroupChangePolicy: "OnRootMismatch"
-      runtimeClassName: nvidia
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-            - matchExpressions:
-              - key: nvidia.com/gpu.present
-                operator: Exists
+      nodeSelector:
+        node.mmontes.io/type: compute-xlarge
+      resourceClaims:
+      - name: gpu
+        resourceClaimTemplateName: opencode-gpu
       tolerations:
       - effect: NoSchedule
         key: node.mmontes.io/type
@@ -142,7 +139,8 @@ spec:
               memory: "8Gi"
             limits:
               memory: "16Gi"
-              nvidia.com/gpu: "1"
+            claims:
+              - name: gpu
           ports:
             - containerPort: 4096
           volumeMounts:

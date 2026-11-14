@@ -16,6 +16,7 @@ spec:
       port: 11434
       gpu:
         enabled: true
+        draEnabled: true
         type: nvidia
         number: 1
       models:
@@ -38,7 +39,6 @@ spec:
         memory: 2Gi
       limits:
         memory: 8Gi
-        nvidia.com/gpu: "1"
     # See: https://github.com/ollama/ollama/blob/main/envconfig/config.go
     extraEnv:
       - name: OLLAMA_DEBUG
@@ -79,14 +79,8 @@ spec:
       enabled: true
       size: 300Gi
       storageClass: topolvm
-    runtimeClassName: nvidia
-    affinity:
-      nodeAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-          nodeSelectorTerms:
-          - matchExpressions:
-            - key: nvidia.com/gpu.present
-              operator: Exists
+    nodeSelector:
+      node.mmontes.io/type: compute-xlarge
     tolerations:
     - effect: NoSchedule
       key: node.mmontes.io/type

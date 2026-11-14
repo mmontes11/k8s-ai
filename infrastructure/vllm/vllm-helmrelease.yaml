@@ -19,7 +19,7 @@ spec:
         release: "vllm"
       strategy:
         type: Recreate
-      runtimeClassName: nvidia
+      runtimeClassName: ""
       tolerations:
       - effect: NoSchedule
         key: node.mmontes.io/type
@@ -108,7 +108,9 @@ spec:
               value: "expandable_segments:True"
 
           replicaCount: 1
-          requestGPU: 1
+          # DRA (LAB-399): requestGPU removed - the chart would render
+          # nvidia.com/gpu limits; the GPU is provided by the vllm-gpu
+          # ResourceClaimTemplate (postRenderers below).
           requestCPU: 4
           requestMemory: 16Gi
 
@@ -116,14 +118,6 @@ spec:
           pvcAccessMode:
             - ReadWriteOnce
           storageClass: topolvm
-
-          affinity:
-            nodeAffinity:
-              requiredDuringSchedulingIgnoredDuringExecution:
-                nodeSelectorTerms:
-                - matchExpressions:
-                  - key: nvidia.com/gpu.present
-                    operator: Exists
 
     routerSpec:
       enableRouter: true
@@ -174,6 +168,21 @@ spec:
               - op: add
                 path: /spec/template/spec/enableServiceLinks
                 value: false
+              - op: add
+                path: /spec/template/spec/resourceClaims
+                value:
+                  - name: gpu
+                    resourceClaimTemplateName: vllm-gpu
+              - op: add
+                path: /spec/template/spec/containers/0/resources/claims
+                value:
+                  - name: gpu
+              # The chart's modelSpec has no plain nodeSelector field, so pin
+              # the engine to the GPU node here.
+              - op: add
+                path: /spec/template/spec/nodeSelector
+                value:
+                  node.mmontes.io/type: compute-xlarge
           # tolerations not supported in router
           # see: https://github.com/vllm-project/production-stack/blob/c5eb8dc21c7f81bfc2ee9f7cf74e82f206fe5776/helm/templates/deployment-router.yaml#L36
           - target:
