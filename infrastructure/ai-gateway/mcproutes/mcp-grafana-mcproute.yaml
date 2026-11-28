@@ -16,5 +16,8 @@ spec:
     - name: mcp-grafana
       port: 8000
       path: /mcp
-      forwardHeaders:
-        - name: Authorization
+      securityPolicy:
+        apiKey:
+          header: Authorization
+          secretRef:
+            name: mcp-grafana-apikey

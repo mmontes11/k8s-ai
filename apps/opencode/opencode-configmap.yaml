@@ -135,9 +135,6 @@ data:
           "grafana": {
             "type": "remote",
             "url": "https://mcp.mmontes-internal.duckdns.org/grafana",
-            "headers": {
-              "Authorization": "Bearer {env:GRAFANA_MCP_TOKEN}"
-            },
             "disabled": false
           },
           "kubernetes": {
@@ -148,10 +145,6 @@ data:
           "n8n": {
             "type": "remote",
             "url": "https://mcp.mmontes-internal.duckdns.org/n8n",
-            "oauth": false,
-            "headers": {
-              "Authorization": "Bearer {env:N8N_TOKEN}"
-            },
             "disabled": true
           },
           "photprism-mmontes": {
