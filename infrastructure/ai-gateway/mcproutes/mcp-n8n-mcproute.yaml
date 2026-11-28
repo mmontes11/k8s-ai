@@ -16,5 +16,8 @@ spec:
     - name: n8n-main
       port: 5678
       path: /mcp-server/http
-      forwardHeaders:
-        - name: Authorization
+      securityPolicy:
+        apiKey:
+          header: Authorization
+          secretRef:
+            name: mcp-n8n-apikey

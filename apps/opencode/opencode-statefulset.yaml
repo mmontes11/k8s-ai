@@ -129,16 +129,6 @@ spec:
                 secretKeyRef:
                   name: gh-token-mariadb-operator
                   key: GITHUB_TOKEN
-            - name: GRAFANA_MCP_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-grafana
-                  key: mcp-token
-            - name: N8N_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: n8n-token
-                  key: N8N_TOKEN
             - name: DOCKER_HOST
               value: unix:///var/run/docker.sock
             - name: GOMAXPROCS
@@ -225,16 +215,6 @@ spec:
                 secretKeyRef:
                   name: gh-token-mariadb-operator
                   key: GITHUB_TOKEN
-            - name: GRAFANA_MCP_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-grafana
-                  key: mcp-token
-            - name: N8N_TOKEN
-              valueFrom:
-                secretKeyRef:
-                  name: n8n-token
-                  key: N8N_TOKEN
             - name: DOCKER_HOST
               value: unix:///var/run/docker.sock
             - name: GOMAXPROCS
