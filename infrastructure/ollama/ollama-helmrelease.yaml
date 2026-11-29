@@ -18,7 +18,7 @@ spec:
         enabled: true
         # DRA (LAB-399): the chart creates a ResourceClaimTemplate in the
         # release namespace and wires the pod to it; no device plugin, no
-        # runtimeClassName. Each claim consumes 1 of the 8 consumable shares
+        # runtimeClassName. Each claim consumes 1 of the 20 consumable shares
         # published by the NVIDIA DRA driver (see LAB-398).
         draEnabled: true
         type: nvidia
