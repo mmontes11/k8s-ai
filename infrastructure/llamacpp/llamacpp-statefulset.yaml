@@ -38,6 +38,10 @@ spec:
             secretKeyRef:
               name: hf-token
               key: HF_TOKEN
+        - name: HF_HUB_VERBOSITY
+          value: debug
+        - name: HF_HUB_DISABLE_XET
+          value: "1"
         command:
           - /bin/bash
         args:
