@@ -27,6 +27,15 @@ data:
       --local-dir /models/unsloth/Qwen3.8-27B-GGUF \
       --include "*UD-Q4_K_XL*" "*UD-Q5_K_XL*"
 
+    # Qwen4-35B-A3B is a two-file GGUF per quant; the second file holds the
+    # 20B n-gram embedding table (engram), which is kept on SSD and read on
+    # demand (see the qwen4-35b preset in models.ini).
+    # See: https://unsloth.ai/docs/models/qwen4
+    # See: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
+    hf download unsloth/Qwen4-35B-A3B-GGUF \
+      --local-dir /models/unsloth/Qwen4-35B-A3B-GGUF \
+      --include "UD-IQ4_XS/*" "mmproj-BF16.gguf"
+
   # See:
   # https://github.com/ggml-org/llama.cpp/tree/master/tools/llama-bench
   # https://github.com/ggml-org/llama.cpp/blob/master/.devops/tools.sh
@@ -148,3 +157,36 @@ data:
     spec-type=draft-mtp
     spec-draft-n-max=2
     chat-template-kwargs={"preserve_thinking": true, "reasoning_effort": "medium"}
+
+    # Qwen4-35B-A3B: 35B MoE (3B active) + 20B n-gram engram table + MTP head.
+    # UD-IQ4_XS is the recommended quant for 24 GB VRAM GPUs (20.5 GB of
+    # weights per the unsloth table); the second GGUF shard holds the 11.5 GB
+    # engram table, kept on SSD and read on demand (load-mode=mmap +
+    # lazy-mode=on + per_layer_token_embd on CPU). The MTP head is built into
+    # the quant, no separate draft file needed.
+    # ctx-size is bounded by VRAM: 20.5 GB weights + 0.9 GB mmproj leave ~4 GB
+    # for the KV cache on the 24 GB GPU, which fits 64K at q8_0 (~1.6 GB) but
+    # not 256K (~6.3 GB).
+    # Thinking-mode sampling per the model card.
+    # See: https://unsloth.ai/docs/models/qwen4
+    # See: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
+    [qwen4-35b]
+    model=/models/unsloth/Qwen4-35B-A3B-GGUF/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
+    mmproj=/models/unsloth/Qwen4-35B-A3B-GGUF/mmproj-BF16.gguf
+    alias=qwen4-35b
+    ctx-size=65536
+    parallel=1
+    cache-type-k=q8_0
+    cache-type-v=q8_0
+    temperature=1.0
+    top-p=0.95
+    top-k=20
+    min-p=0.0
+    presence-penalty=0.0
+    repeat-penalty=1.0
+    load-mode=mmap
+    lazy-mode=on
+    override-tensor=per_layer_token_embd=CPU
+    spec-type=draft-mtp
+    spec-draft-n-max=2
+    chat-template-kwargs={"preserve_thinking": true, "reasoning_effort": "high"}
