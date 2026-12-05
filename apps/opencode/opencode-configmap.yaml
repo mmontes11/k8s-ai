@@ -95,10 +95,7 @@ data:
               },
               "variants": [
                 {
-                  "id": "kubernetes",
-                  "body": {
-                    "temperature": 0.1
-                  }
+                  "id": "kubernetes"
                 }
               ]
             },
