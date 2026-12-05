@@ -18,8 +18,10 @@ spec:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
             - matchExpressions:
-              - key: nvidia.com/gpu.present
-                operator: Exists
+              - key: node.mmontes.io/type
+                operator: In
+                values:
+                  - compute-xlarge
       resourceClaims:
       - name: gpu
         resourceClaimTemplateName: comfyui-gpu
