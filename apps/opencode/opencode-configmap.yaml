@@ -12,6 +12,7 @@ data:
   #   qwen36:35b-ctx256k      262144 - 26214 = 235930 (90.0%)
   #   qwen38:27b-q4-ctx157k   160768 - 16077 = 144691 (90.0%)
   #   qwen38:27b-q5-ctx90k     92160 -  9216 =  82944 (90.0%)
+  #   qwen4:35b-a3b           184320 - 18432 = 165888 (90.0%)
   #
   # Trade-offs: compaction starts at 90% of the window (later than the unset
   # default's 85%/82.2% start, so more of the context stays usable), and the
@@ -19,7 +20,7 @@ data:
   # output tokens) — enough room for a large task's summarization. Overflow
   # is impossible: v2 fits each request's max output to the room left in the
   # window, and a "too long" rejection recovers once via auto compaction plus
-  # retry. limit.output (32768) is a plain cap; the V1-era `<= buffer`
+  # retry. limit.output (32768-65536) is a plain cap; the V1-era `<= buffer`
   # invariant no longer applies.
   #
   # limit.context must match ctx-size in infrastructure/llamacpp/llamacpp-configmap.yaml.
@@ -113,7 +114,7 @@ data:
               "name": "qwen4:35b-a3b",
               "limit": {
                 "context": 184320,
-                "input": 118784,
+                "input": 184320,
                 "output": 65536
               }
             },
