@@ -19,10 +19,6 @@ data:
       --local-dir /models/unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF \
       --include "*UD-Q4_K_XL*" "*mmproj-BF16*"
 
-    hf download unsloth/Qwen3.6-35B-A3B-MTP-GGUF \
-      --local-dir /models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF \
-      --include "*MXFP4_MOE*" "*UD-IQ4_NL*" "*mmproj-BF16*"
-
     hf download unsloth/Qwen3.8-27B-GGUF \
       --local-dir /models/unsloth/Qwen3.8-27B-GGUF \
       --include "*UD-Q4_K_XL*" "*UD-Q5_K_XL*"
@@ -56,8 +52,6 @@ data:
   # https://github.com/ggml-org/llama.cpp/blob/master/docs/speculative.md
   # https://unsloth.ai/docs/models
   # https://huggingface.co/blog/ggml-org/model-management-in-llamacpp
-  # https://unsloth.ai/docs/models/qwen4
-  # https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
   models.ini: |
     [gemma4:26b-ctx256k]
     model=/models/unsloth/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-MXFP4_MOE.gguf
@@ -93,34 +87,6 @@ data:
     cache-type-k=q8_0
     cache-type-v=q8_0
 
-    [qwen36:35b]
-    model=/models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-MXFP4_MOE.gguf
-    mmproj=/models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/mmproj-BF16.gguf
-    alias=qwen36:35b
-    ctx-size=49152
-    parallel=1
-    cache-type-k=q8_0
-    cache-type-v=q8_0
-    spec-type=draft-mtp
-    spec-draft-n-max=2
-
-    [qwen36:35b-ctx256k]
-    model=/models/unsloth/Qwen3.6-35B-A3B-MTP-GGUF/Qwen3.6-35B-A3B-UD-IQ4_NL.gguf
-    alias=qwen36:35b-ctx256k
-    ctx-size=262144
-    parallel=1
-    cache-type-k=q8_0
-    cache-type-v=q8_0
-    temperature=0.6
-    top-p=0.95
-    top-k=20
-    min-p=0.0
-    presence-penalty=0.0
-    repeat-penalty=1.0
-    spec-type=draft-mtp
-    spec-draft-n-max=2
-    chat-template-kwargs={"preserve_thinking": true}
-
     [qwen38:27b-q4-ctx157k]
     model=/models/unsloth/Qwen3.8-27B-GGUF/Qwen3.8-27B-UD-Q4_K_XL.gguf
     alias=qwen38:27b-q4-ctx157k
@@ -154,22 +120,6 @@ data:
     spec-type=draft-mtp
     spec-draft-n-max=2
     chat-template-kwargs={"preserve_thinking": true, "reasoning_effort": "medium"}
-
-    # Qwen4-35B-A3B: 35B MoE (3B active) + 20B n-gram engram table + MTP head.
-    # UD-IQ4_XS is the recommended quant for 24 GB VRAM GPUs (20.5 GB of
-    # weights per the unsloth table); the second GGUF shard holds the 11.5 GB
-    # engram table, kept on SSD and read on demand (load-mode=mmap +
-    # lazy-mode=on + per_layer_token_embd on CPU). The MTP head is built into
-    # the quant, no separate draft file needed. Text-only: no mmproj, so
-    # vision is disabled.
-    # ctx-size is sized to the edge of the GPU, same approach as the
-    # qwen38:27b-q4-ctx157k preset (exact multiple of 1024, no headroom).
-    # Measured 21.3 GB total at 64K on the 24 GB GPU; the fixed cost
-    # (weights + CUDA/FA buffers) is ~20.5 GiB. Only 10 of 40 layers plus
-    # the 1 MTP layer use full attention (2 KV heads x 256 dim), so the KV
-    # cache costs ~13 KB/token at q8_0 and 280,576 tokens (274 x 1024)
-    # fill the remaining ~3.5 GiB to within ~10 MiB of the 24,564 MiB card.
-    # Thinking-mode sampling per the model card.
 
     [qwen4-35b-a3b]
     model=/models/unsloth/Qwen4-35B-A3B-GGUF/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
