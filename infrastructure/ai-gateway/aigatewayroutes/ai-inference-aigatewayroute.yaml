@@ -86,7 +86,7 @@ spec:
         - headers:
             - name: x-ai-eg-model
               type: Exact
-              value: qwen4-35b-a3b
+              value: qwen4:35b-a3b
       backendRefs:
         - name: llamacpp
       timeouts:
