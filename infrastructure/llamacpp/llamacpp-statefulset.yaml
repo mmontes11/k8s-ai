@@ -12,14 +12,18 @@ spec:
       labels:
         app: llamacpp
     spec:
-      runtimeClassName: nvidia
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
             - matchExpressions:
-              - key: nvidia.com/gpu.present
-                operator: Exists
+              - key: node.mmontes.io/type
+                operator: In
+                values:
+                  - compute-xlarge
+      resourceClaims:
+      - name: gpu
+        resourceClaimTemplateName: llamacpp-gpu
       tolerations:
       - effect: NoSchedule
         key: node.mmontes.io/type
@@ -118,7 +122,8 @@ spec:
             memory: 8Gi
           limits:
             memory: 24Gi
-            nvidia.com/gpu: "1"
+          claims:
+            - name: gpu
         volumeMounts:
         - name: config
           mountPath: /config

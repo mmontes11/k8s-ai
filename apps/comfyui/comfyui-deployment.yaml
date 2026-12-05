@@ -13,14 +13,18 @@ spec:
       labels:
         app: comfyui
     spec:
-      runtimeClassName: nvidia
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
             - matchExpressions:
-              - key: nvidia.com/gpu.present
-                operator: Exists
+              - key: node.mmontes.io/type
+                operator: In
+                values:
+                  - compute-xlarge
+      resourceClaims:
+      - name: gpu
+        resourceClaimTemplateName: comfyui-gpu
       tolerations:
       - effect: NoSchedule
         key: node.mmontes.io/type
@@ -62,7 +66,8 @@ spec:
             memory: 8Gi
           limits:
             memory: 48Gi
-            nvidia.com/gpu: "1"
+          claims:
+            - name: gpu
       # livenessProbe:
         #   httpGet:
         #     path: /queue
