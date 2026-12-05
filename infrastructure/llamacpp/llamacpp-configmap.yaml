@@ -165,17 +165,20 @@ data:
     # lazy-mode=on + per_layer_token_embd on CPU). The MTP head is built into
     # the quant, no separate draft file needed. Text-only: no mmproj, so
     # vision is disabled.
-    # ctx-size is bounded by VRAM: measured 21.3 GB total at 64K on the
-    # 24 GB GPU (19.7 GB fixed). The KV cache costs ~24 KB/token at q8_0
-    # (only 11 of 41 layers have full attention), so 128K adds ~3.1 GB
-    # (~22.9 GB total) and fits, while 192K would exceed the GPU.
+    # ctx-size is sized to the edge of the GPU, same approach as the
+    # qwen38:27b-q4-ctx157k preset (exact multiple of 1024, no headroom).
+    # Measured 21.3 GB total at 64K on the 24 GB GPU; the fixed cost
+    # (weights + CUDA/FA buffers) is ~20.5 GiB. Only 10 of 40 layers plus
+    # the 1 MTP layer use full attention (2 KV heads x 256 dim), so the KV
+    # cache costs ~13 KB/token at q8_0 and 280,576 tokens (274 x 1024)
+    # fill the remaining ~3.5 GiB to within ~10 MiB of the 24,564 MiB card.
     # Thinking-mode sampling per the model card.
     # See: https://unsloth.ai/docs/models/qwen4
     # See: https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF
     [qwen-35b-a3b]
     model=/models/unsloth/Qwen4-35B-A3B-GGUF/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf
     alias=qwen-35b-a3b
-    ctx-size=131072
+    ctx-size=280576
     parallel=1
     cache-type-k=q8_0
     cache-type-v=q8_0
