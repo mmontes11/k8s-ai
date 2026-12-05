@@ -110,7 +110,7 @@ data:
               }
             },
             "qwen4:35b-a3b": {
-              "name": "qwen4-35b-a3b",
+              "name": "qwen4:35b-a3b",
               "limit": {
                 "context": 184320,
                 "input": 118784,
