@@ -52,6 +52,7 @@ This repository manages AI workloads on Kubernetes using GitOps with Flux CD. It
   - RESTic backup support
   - Replication source/destination for data synchronization
   - Integration with GitHub, HuggingFace, and n8n via tokens
+  - Opt-in auto-accept of tool permissions for clients without an approval UI (`opencode-auto-accept-patch.yaml`, disabled by default)
 
 ## Infrastructure
 

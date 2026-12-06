@@ -1,0 +1,43 @@
+# Opt-in patch: auto-accept tool permissions for the opencode server.
+#
+# Why a config override and not a flag: `opencode serve` accepts only
+# --hostname/--port/--cors/--service/--stdio; there is no permission flag
+# (`--auto` exists only for interactive/run clients and is handled
+# client-side). The only server-side mechanism is opencode's `permissions`
+# ruleset.
+#
+# How it works: OPENCODE_CONFIG_CONTENT is an opencode config source that
+# ranks above file-based configs (the ConfigMap's opencode.json). Its
+# rules are appended after the ConfigMap's rules and the last matching
+# rule wins, so the catch-all allow settles every `ask` while the restated
+# deny rules keep `rm` and the fork bomb blocked — the same semantics as
+# `opencode run --auto` (approve everything not explicitly denied).
+#
+# Enable by uncommenting in kustomization.yaml:
+#   patches:
+#     - path: opencode-auto-accept-patch.yaml
+#
+# WARNING: with this patch applied, the agent can run any shell command,
+# edit any file, and access any directory without approval — including
+# operations that were previously `ask`. Only enable it for deployments
+# where that trade-off is accepted, e.g. clients without an approval UI
+# such as the OpenCode iOS app.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: opencode
+spec:
+  template:
+    spec:
+      containers:
+        - name: opencode
+          env:
+            - name: OPENCODE_CONFIG_CONTENT
+              value: |
+                {
+                  "permissions": [
+                    { "action": "*", "resource": "*", "effect": "allow" },
+                    { "action": "shell", "resource": "rm *", "effect": "deny" },
+                    { "action": "shell", "resource": ":(){:|:&};:", "effect": "deny" }
+                  ]
+                }

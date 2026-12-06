@@ -10,3 +10,8 @@ resources:
   - opencode-service.yaml
   - opencode-statefulset.yaml
   - restic-opencode-sealedsecret.yaml
+# Opt-in: auto-accept tool permissions (for clients without an approval UI,
+# e.g. the OpenCode iOS app). Uncomment to enable; see the patch file for
+# the mechanism and the security trade-off.
+# patches:
+#   - path: opencode-auto-accept-patch.yaml
