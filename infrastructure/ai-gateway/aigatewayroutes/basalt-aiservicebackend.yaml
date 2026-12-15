@@ -1,0 +1,21 @@
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: Backend
+metadata:
+  name: basalt
+spec:
+  endpoints:
+    - fqdn:
+        hostname: basalt.ai.svc.cluster.local
+        port: 8080
+---
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIServiceBackend
+metadata:
+  name: basalt
+spec:
+  schema:
+    name: OpenAI
+  backendRef:
+    name: basalt
+    kind: Backend
+    group: gateway.envoyproxy.io

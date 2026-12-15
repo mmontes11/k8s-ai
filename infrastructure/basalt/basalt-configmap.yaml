@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: basalt
+data:
+  # Server config (v2 shape), read from /data/basalt_config.json. The model
+  # entry keeps the alias the gateway and the clients already send
+  # (qwen4:35b-a3b), the context the llama.cpp entry served (184320) and the
+  # int8 KV the model recommends; sampling defaults come from the pack itself
+  # (temperature 1.0, top-p 0.95, top-k 20, high reasoning effort) and match
+  # the llama.cpp entry. The pack carries a vision tower, but images stay off
+  # as on llama.cpp: set "vision": "dynamic" on the entry to enable them.
+  # The 24 GiB card holds part of the NVFP4 experts; the rest run from system
+  # RAM (the node has 62 GiB), and the n-gram table is read from the PVC with
+  # the default ple-io direct.
+  basalt_config.json: |
+    {
+      "version": 2,
+      "models": [
+        {
+          "alias": "qwen4:35b-a3b",
+          "model": "/models/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt",
+          "gpu": "0",
+          "max-context": 184320,
+          "kv": "int8",
+          "idle-sleep": 3600
+        }
+      ],
+      "server": {
+        "port": 8080
+      }
+    }
