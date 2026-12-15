@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: ai
 resources:
   - ai-inference-aigatewayroute.yaml
+  - basalt-aiservicebackend.yaml
   - qwen38-27b-nvfp4-aiservicebackend.yaml
   - gemma4-12b-nvfp4-aiservicebackend.yaml
   - llamacpp-aiservicebackend.yaml

@@ -1,0 +1,112 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: basalt
+spec:
+  serviceName: basalt
+  selector:
+    matchLabels:
+      app: basalt
+  template:
+    metadata:
+      labels:
+        app: basalt
+    spec:
+      nodeSelector:
+        node.mmontes.io/type: compute-xlarge
+      resourceClaims:
+      - name: gpu
+        resourceClaimTemplateName: basalt-gpu
+      tolerations:
+      - effect: NoSchedule
+        key: node.mmontes.io/type
+        value: compute-xlarge
+
+      initContainers:
+      # The server reads /data/basalt_config.json and pins HOME to /data, so
+      # /data must be writable: copy the config out of the read-only ConfigMap
+      # into the emptyDir the server runs on.
+      - name: config
+        image: ghcr.io/mmontes11/basalt:v0.8.0
+        command:
+          - cp
+          - /config/basalt_config.json
+          - /data/basalt_config.json
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: data
+          mountPath: /data
+
+      # The model pack: one self-contained NVFP4 file (34.4 GB) from a public
+      # repository, so no token. The download runs in the llama.cpp image,
+      # which carries the hf CLI and is already on the node for llamacpp.
+      - name: models
+        image: ghcr.io/ggml-org/llama.cpp:full-cuda13-v1.1.1
+        env:
+        - name: HF_HOME
+          value: /models
+        - name: HF_HUB_VERBOSITY
+          value: debug
+        - name: HF_HUB_DISABLE_XET
+          value: "1"
+        command:
+          - /bin/bash
+        args:
+          - -c
+          - hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir /models/jesdga/Qwen4-35B-A3B-Basalt
+        volumeMounts:
+        - name: models
+          mountPath: /models
+        resources:
+          requests:
+            cpu: "1"
+            memory: 2Gi
+          limits:
+            memory: 4Gi
+
+      containers:
+      - name: basalt
+        # Serves the config from /data on 0.0.0.0:8080 (see the image's
+        # entrypoint); the OpenAI- and Anthropic-compatible API answers on it.
+        image: ghcr.io/mmontes11/basalt:v0.8.0
+        ports:
+        - containerPort: 8080
+          name: api
+        resources:
+          requests:
+            cpu: "2"
+            memory: 8Gi
+          limits:
+            memory: 24Gi
+          claims:
+            - name: gpu
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        - name: models
+          mountPath: /models
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 45
+          periodSeconds: 10
+
+      volumes:
+      - name: config
+        configMap:
+          name: basalt
+      - name: data
+        emptyDir: {}
+
+  volumeClaimTemplates:
+  - metadata:
+      name: models
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 100Gi
+      storageClassName: topolvm
