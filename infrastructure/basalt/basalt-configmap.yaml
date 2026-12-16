@@ -13,6 +13,12 @@ data:
   # The 24 GiB card holds part of the NVFP4 experts; the rest run from system
   # RAM (the node has 62 GiB), and the n-gram table is read from the PVC with
   # the default ple-io direct.
+  #
+  # No web-port: the console (chat, benchmark, logs, model controls) serves on
+  # the same port as the API, one origin, nothing else to route — the page's
+  # chat and benchmark tabs call the API on the host the browser opened. The
+  # Host check is off ("*" answers every Host name): the gateways forward the
+  # public one (llm…, basalt-qwen4…) and the Service is ClusterIP-only.
   basalt_config.json: |
     {
       "version": 2,
@@ -27,6 +33,7 @@ data:
         }
       ],
       "server": {
-        "port": 8080
+        "port": 8080,
+        "allowed-host": "*"
       }
     }

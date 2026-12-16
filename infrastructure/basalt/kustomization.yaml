@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: ai
 resources:
   - basalt-configmap.yaml
+  - basalt-httproute.yaml
   - basalt-resourceclaimtemplate.yaml
   - basalt-service.yaml
   - basalt-statefulset.yaml
