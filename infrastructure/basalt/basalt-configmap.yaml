@@ -3,16 +3,38 @@ kind: ConfigMap
 metadata:
   name: basalt
 data:
-  # Server config (v2 shape), read from /data/basalt_config.json. The model
-  # entry keeps the alias the gateway and the clients already send
-  # (qwen4:35b-a3b), the context the llama.cpp entry served (184320) and the
-  # int8 KV the model recommends; sampling defaults come from the pack itself
-  # (temperature 1.0, top-p 0.95, top-k 20, high reasoning effort) and match
-  # the llama.cpp entry. The pack carries a vision tower, but images stay off
-  # as on llama.cpp: set "vision": "dynamic" on the entry to enable them.
+  # Runs inside the basalt container before the server starts — the image's
+  # entrypoint invokes it (llamacpp pattern) — and downloads the model pack the
+  # config names: one self-contained NVFP4 file (34.4 GB) from a public
+  # repository, so no token. The image carries the hf CLI; hf download skips
+  # the file once it is on the PVC, so restarts are cheap. The pack's engine
+  # shape (qwen4exp, what Qwen4-35B-A3B runs on) is compiled into the image.
+  init.sh: |
+    #!/bin/bash
+    set -e
+
+    export HF_HOME=/models
+    export HF_HUB_VERBOSITY=debug
+    export HF_HUB_DISABLE_XET=1
+
+    hf download jesdga/Qwen4-35B-A3B-Basalt \
+      Qwen4-35B-A3B-NVFP4.basalt \
+      --local-dir /models/jesdga/Qwen4-35B-A3B-Basalt
+
+  # Server config (v2 shape), mounted read-only at /config and served from
+  # there by the image's entrypoint. The model entry keeps the alias the
+  # gateway and the clients already send (qwen4:35b-a3b), the context the
+  # llama.cpp entry served (184320) and the int8 KV the model recommends;
+  # sampling defaults come from the pack itself (temperature 1.0, top-p 0.95,
+  # top-k 20, high reasoning effort) and match the llama.cpp entry. The pack
+  # carries a vision tower, but images stay off as on llama.cpp: set "vision":
+  # "dynamic" on the entry to enable them.
   # The 24 GiB card holds part of the NVFP4 experts; the rest run from system
   # RAM (the node has 62 GiB), and the n-gram table is read from the PVC with
   # the default ple-io direct.
+  #
+  # totals-file points at /data: the default (a totals file beside the config)
+  # cannot be written on the read-only ConfigMap mount.
   #
   # No web-port: the console (chat, benchmark, logs, model controls) serves on
   # the same port as the API, one origin, nothing else to route — the page's
@@ -34,6 +56,7 @@ data:
       ],
       "server": {
         "port": 8080,
-        "allowed-host": "*"
+        "allowed-host": "*",
+        "totals-file": "/data/basalt.totals.json"
       }
     }
