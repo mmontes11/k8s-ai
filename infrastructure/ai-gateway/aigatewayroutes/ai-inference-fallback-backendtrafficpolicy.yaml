@@ -1,0 +1,31 @@
+# The qwen4 rule sends traffic to basalt (priority 0) with llamacpp as the
+# priority-1 fallback, but Envoy's priority LB only falls through when the
+# selected priority offers no usable host: a scaled-down basalt still
+# resolves through its ClusterIP, so every request keeps failing against
+# priority 0 and llamacpp never sees a single one. A retry policy is what
+# turns the priority into a fallback: numAttemptsPerPriority: 1 (Envoy's
+# previous_priorities retry priority) moves each failed attempt to the next
+# priority. The triggers cover a dead basalt (connect-failure) and an
+# overloaded one (500/503). perRetry is deliberately absent: a per-try
+# timeout would cut off inference attempts that legitimately run for
+# minutes, so the rule's 60 m request timeout stays the only bound.
+# Recipe: https://github.com/envoyproxy/ai-gateway/blob/v1.2.0/examples/provider_fallback/fallback.yaml
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: ai-inference-fallback
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: ai-inference
+  retry:
+    numAttemptsPerPriority: 1
+    numRetries: 2
+    retryOn:
+      httpStatusCodes:
+        - 500
+        - 503
+      triggers:
+        - connect-failure
+        - retriable-status-codes
