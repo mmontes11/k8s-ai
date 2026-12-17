@@ -22,7 +22,7 @@ data:
           "alias": "qwen4:35b-a3b",
           "model": "/models/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt",
           "gpu": "0",
-          "max-context": 184320,
+          "max-context": 1048576,
           "kv": "int8",
           "idle-sleep": 3600
         }
