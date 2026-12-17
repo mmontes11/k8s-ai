@@ -36,7 +36,7 @@ spec:
         - headers:
             - name: x-ai-eg-model
               type: Exact
-              value: gemma4:26b-ctx256k
+              value: gemma4:26b-a4b
       backendRefs:
         - name: basalt
           priority: 0

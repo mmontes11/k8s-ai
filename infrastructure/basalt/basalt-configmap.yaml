@@ -35,7 +35,7 @@ data:
           "idle-sleep": 3600
         },
         {
-          "alias": "gemma4:26b-ctx256k",
+          "alias": "gemma4:26b-a4b",
           "model": "/models/jesdga/Gemma-4-Basalt/Gemma-4-26B-A4B-it-NVFP4-F8.basalt",
           "gpu": "0",
           "max-context": 262144,
