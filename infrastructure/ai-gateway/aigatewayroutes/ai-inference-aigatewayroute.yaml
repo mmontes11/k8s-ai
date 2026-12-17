@@ -89,6 +89,9 @@ spec:
               value: qwen4:35b-a3b
       backendRefs:
         - name: basalt
+          priority: 0
+        - name: llamacpp
+          priority: 1
       timeouts:
         request: 60m
       modelsOwnedBy: basalt
