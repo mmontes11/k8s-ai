@@ -8,7 +8,7 @@ data:
   # An explicit buffer is honoured verbatim (share of the window), so one
   # value fits every model. With "10%":
   #
-  #   gemma4:26b-ctx256k      262144 - 26214 = 235930 (90.0%)
+  #   gemma4:26b-a4b          262144 - 26214 = 235930 (90.0%)
   #   qwen36:35b-ctx256k      262144 - 26214 = 235930 (90.0%)
   #   qwen38:27b-q4-ctx157k   160768 - 16077 = 144691 (90.0%)
   #   qwen38:27b-q5-ctx90k     92160 -  9216 =  82944 (90.0%)
@@ -66,8 +66,8 @@ data:
             "headerTimeout": 1200000
           },
           "models": {
-            "gemma4:26b-ctx256k": {
-              "name": "gemma4:26b-ctx256k",
+            "gemma4:26b-a4b": {
+              "name": "gemma4:26b-a4b",
               "limit": {
                 "context": 262144,
                 "input": 262144,

@@ -56,11 +56,11 @@ data:
   # https://unsloth.ai/docs/models
   # https://huggingface.co/blog/ggml-org/model-management-in-llamacpp
   models.ini: |
-    [gemma4:26b-ctx256k]
+    [gemma4:26b-a4b]
     model=/models/unsloth/gemma-4-26B-A4B-it-GGUF/gemma-4-26B-A4B-it-MXFP4_MOE.gguf
     model-draft=/models/unsloth/gemma-4-26B-A4B-it-GGUF/mtp-gemma-4-26B-A4B-it.gguf
     mmproj=/models/unsloth/gemma-4-26B-A4B-it-GGUF/mmproj-BF16.gguf
-    alias=gemma4:26b-ctx256k
+    alias=gemma4:26b-a4b
     ctx-size=262144
     parallel=1
     cache-type-k=q8_0
