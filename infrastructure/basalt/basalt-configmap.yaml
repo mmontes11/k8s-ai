@@ -11,6 +11,10 @@ data:
       Qwen4-35B-A3B-NVFP4.basalt \
       --local-dir /models/jesdga/Qwen4-35B-A3B-Basalt
 
+    hf download jesdga/Gemma-4-Basalt \
+      Gemma-4-26B-A4B-it-NVFP4-F8.basalt \
+      --local-dir /models/jesdga/Gemma-4-Basalt
+
   # See: 
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/index.md
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/examples.md
@@ -28,6 +32,15 @@ data:
           "gpu": "0",
           "max-context": 1048576,
           "kv": "int8",
+          "idle-sleep": 3600
+        },
+        {
+          "alias": "gemma4:26b-ctx256k",
+          "model": "/models/jesdga/Gemma-4-Basalt/Gemma-4-26B-A4B-it-NVFP4-F8.basalt",
+          "gpu": "0",
+          "max-context": 262144,
+          "kv": "fp8",
+          "vision": "dynamic",
           "idle-sleep": 3600
         }
       ],
