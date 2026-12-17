@@ -21,18 +21,43 @@ spec:
       - effect: NoSchedule
         key: node.mmontes.io/type
         value: compute-xlarge
-      # The image runs as uid 1000 (basalt) and its entrypoint downloads the
-      # model pack onto the models PVC as that uid: fsGroup lets the kubelet
-      # make the volume group-writable for it.
       securityContext:
         fsGroup: 1000
 
+      initContainers:
+      - name: init
+        image: ghcr.io/mmontes11/basalt:v0.8.0
+        env:
+        - name: HF_HOME
+          value: /models
+        - name: HF_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: hf-token
+              key: HF_TOKEN
+        - name: HF_HUB_VERBOSITY
+          value: debug
+        - name: HF_HUB_DISABLE_XET
+          value: "1"
+        command:
+          - /bin/bash
+        args:
+          - /config/init.sh
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: models
+          mountPath: /models
+        resources:
+          requests:
+            cpu: "1"
+            memory: 2Gi
+          limits:
+            memory: 4Gi
+
       containers:
       - name: basalt
-        # The entrypoint runs /config/init.sh (the pack download) and then
-        # serves /config/basalt_config.json on 0.0.0.0:8080; the OpenAI- and
-        # Anthropic-compatible API answers on it. The tag is republished when
-        # the image recipe changes, so always pull rather than trust a cache.
         image: ghcr.io/mmontes11/basalt:v0.8.0
         imagePullPolicy: Always
         ports:
