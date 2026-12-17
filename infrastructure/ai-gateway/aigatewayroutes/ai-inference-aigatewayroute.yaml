@@ -38,10 +38,13 @@ spec:
               type: Exact
               value: gemma4:26b-ctx256k
       backendRefs:
+        - name: basalt
+          priority: 0
         - name: llamacpp
+          priority: 1
       timeouts:
         request: 60m
-      modelsOwnedBy: llamacpp
+      modelsOwnedBy: basalt
     - matches:
         - headers:
             - name: x-ai-eg-model
