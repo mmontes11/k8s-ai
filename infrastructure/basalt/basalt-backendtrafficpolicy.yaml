@@ -1,0 +1,17 @@
+# Envoy Gateway's default 15 s route timeout cuts every SSE stream the console
+# holds open (/api/state/stream, /api/logs/stream) with an upstream request
+# timeout, so the top bar reads "Offline" for the 2 s between retries. 0 s
+# disables the route timeout; the inference AIGatewayRoute carries its own
+# per-rule request timeouts instead.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: basalt
+spec:
+  targetRef:
+    group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    name: basalt
+  timeout:
+    http:
+      requestTimeout: 0s
