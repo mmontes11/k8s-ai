@@ -179,6 +179,18 @@
         "datasourceTemplate": "docker",
         "packageNameTemplate": "ghcr.io/multica-ai/charts/multica",
         "registryUrlTemplate": "https://ghcr.io"
+      },
+      {
+        "customType": "regex",
+        "managerFilePatterns": [
+          "/(^|/)infrastructure/basalt/.*\\.yaml$/"
+        ],
+        "matchStrings": [
+          "image:\\s+ghcr\\.io/mmontes11/basalt:(?<currentValue>.+)"
+        ],
+        "datasourceTemplate": "github-releases",
+        "depNameTemplate": "mmontes11/docker-basalt",
+        "packageNameTemplate": "mmontes11/docker-basalt"
       }
    ]
 }
