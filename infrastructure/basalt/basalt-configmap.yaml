@@ -24,6 +24,8 @@ data:
           "gpu": "0",
           "max-context": 184320,
           "kv": "int8",
+          // Model default is 544; 256 gives the auto expert cache ~288 MiB more VRAM (Linux floor: 128).
+          "vram-reserve-mib": 256,
           "idle-sleep": 3600
         }
       ],
