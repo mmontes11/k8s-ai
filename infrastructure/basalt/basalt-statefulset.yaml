@@ -27,7 +27,6 @@ spec:
       initContainers:
       - name: init
         image: ghcr.io/mmontes11/basalt:v0.8.0
-        imagePullPolicy: Always
         env:
         - name: HF_HOME
           value: /models
@@ -60,7 +59,6 @@ spec:
       containers:
       - name: basalt
         image: ghcr.io/mmontes11/basalt:v0.8.0
-        imagePullPolicy: Always
         args:
           - serve
           - --host
