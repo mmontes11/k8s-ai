@@ -21,56 +21,20 @@ spec:
       - effect: NoSchedule
         key: node.mmontes.io/type
         value: compute-xlarge
-
-      initContainers:
-      # The server reads /data/basalt_config.json and pins HOME to /data, so
-      # /data must be writable: copy the config out of the read-only ConfigMap
-      # into the emptyDir the server runs on.
-      - name: config
-        image: ghcr.io/mmontes11/basalt:v0.8.0
-        command:
-          - cp
-          - /config/basalt_config.json
-          - /data/basalt_config.json
-        volumeMounts:
-        - name: config
-          mountPath: /config
-          readOnly: true
-        - name: data
-          mountPath: /data
-
-      # The model pack: one self-contained NVFP4 file (34.4 GB) from a public
-      # repository, so no token. The download runs in the llama.cpp image,
-      # which carries the hf CLI and is already on the node for llamacpp.
-      - name: models
-        image: ghcr.io/ggml-org/llama.cpp:full-cuda13-v1.1.1
-        env:
-        - name: HF_HOME
-          value: /models
-        - name: HF_HUB_VERBOSITY
-          value: debug
-        - name: HF_HUB_DISABLE_XET
-          value: "1"
-        command:
-          - /bin/bash
-        args:
-          - -c
-          - hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir /models/jesdga/Qwen4-35B-A3B-Basalt
-        volumeMounts:
-        - name: models
-          mountPath: /models
-        resources:
-          requests:
-            cpu: "1"
-            memory: 2Gi
-          limits:
-            memory: 4Gi
+      # The image runs as uid 1000 (basalt) and its entrypoint downloads the
+      # model pack onto the models PVC as that uid: fsGroup lets the kubelet
+      # make the volume group-writable for it.
+      securityContext:
+        fsGroup: 1000
 
       containers:
       - name: basalt
-        # Serves the config from /data on 0.0.0.0:8080 (see the image's
-        # entrypoint); the OpenAI- and Anthropic-compatible API answers on it.
+        # The entrypoint runs /config/init.sh (the pack download) and then
+        # serves /config/basalt_config.json on 0.0.0.0:8080; the OpenAI- and
+        # Anthropic-compatible API answers on it. The tag is republished when
+        # the image recipe changes, so always pull rather than trust a cache.
         image: ghcr.io/mmontes11/basalt:v0.8.0
+        imagePullPolicy: Always
         ports:
         - containerPort: 8080
           name: api
@@ -83,6 +47,9 @@ spec:
           claims:
             - name: gpu
         volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
         - name: data
           mountPath: /data
         - name: models
