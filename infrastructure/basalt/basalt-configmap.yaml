@@ -15,6 +15,26 @@ data:
       Gemma-4-26B-A4B-it-NVFP4-F8.basalt \
       --local-dir /models/jesdga/Gemma-4-Basalt
 
+  # One-off community benchmark: uncomment the StatefulSet's BENCHMARK block to swap the
+  # server for this script; the row lands under /data/community, then it is committed
+  # upstream (fork + PR against docs/community/runs).
+  # For gemma4, swap --model to /models/jesdga/Gemma-4-Basalt/Gemma-4-26B-A4B-it-NVFP4-F8.basalt
+  # (needs the gemma4-capable image).
+  # See:
+  # https://github.com/jesdga95/basalt/blob/main/docs/community.md
+  bench.sh: |
+    #!/bin/bash
+    set -e
+
+    echo "Starting basalt-bench..."
+    basalt-bench --community \
+      --model /models/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt \
+      --submitter mmontes \
+      --community-dir /data/community || true
+
+    echo "Benchmark finished"
+    sleep infinity
+
   # See: 
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/index.md
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/examples.md
