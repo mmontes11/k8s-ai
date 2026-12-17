@@ -60,6 +60,12 @@ spec:
       - name: basalt
         image: ghcr.io/mmontes11/basalt:v0.8.0
         imagePullPolicy: Always
+        args:
+          - serve
+          - --host
+          - "0.0.0.0"
+          - --config
+          - "/config/basalt_config.json"
         ports:
         - containerPort: 8080
           name: api
