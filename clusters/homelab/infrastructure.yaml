@@ -121,6 +121,8 @@ metadata:
   name: basalt
   namespace: ai
 spec:
+  dependsOn:
+    - name: secrets
   interval: 5m
   sourceRef:
     kind: GitRepository
