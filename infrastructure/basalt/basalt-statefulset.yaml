@@ -67,6 +67,13 @@ spec:
           - "0.0.0.0"
           - --config
           - "/config/basalt_config.json"
+
+        # BENCHMARK:
+        # command:
+        #   - /bin/bash
+        # args:
+        #   - /config/bench.sh
+
         ports:
         - containerPort: 8080
           name: api
