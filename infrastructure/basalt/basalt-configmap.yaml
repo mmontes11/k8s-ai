@@ -14,6 +14,10 @@ data:
   # See: 
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/index.md
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/examples.md
+  #
+  # totals-file: basalt keeps the request/token totals next to the config file by default, but
+  # /config is a read-only ConfigMap mount, so the server logs a "Read-only file system" warning
+  # after every request. The totals go to the /data PVC instead: dedicated, writable, persistent.
   basalt_config.json: |
     {
       "version": 2,
@@ -29,6 +33,7 @@ data:
       ],
       "server": {
         "port": 8080,
-        "allowed-host": "*"
+        "allowed-host": "*",
+        "totals-file": "/data/basalt_config.totals.json"
       }
     }
