@@ -29,6 +29,6 @@ data:
       ],
       "server": {
         "port": 8080,
-        "allowed-host": "*",
+        "allowed-host": "*"
       }
     }
