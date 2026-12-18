@@ -7,4 +7,5 @@ resources:
   - basalt-httproute.yaml
   - basalt-resourceclaimtemplate.yaml
   - basalt-service.yaml
+  - basalt-servicemonitor.yaml
   - basalt-statefulset.yaml
