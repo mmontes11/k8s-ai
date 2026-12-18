@@ -1,0 +1,21 @@
+# basalt exposes engine figures at GET /metrics (Prometheus text). Unlike llamacpp, whose
+# scrapes awake the models, basalt's /metrics only reads the server's in-memory state (the
+# router's status locks, live requests and cumulative counters): it never loads, wakes or
+# unloads a model, so scraping 24/7 is safe with idle-sleep in effect. Every per-model
+# series carries model_name; sleeping models keep reporting their state.
+# See: https://github.com/jesdga95/basalt/blob/main/docs/metrics.md
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: basalt
+  labels:
+    app: basalt
+spec:
+  endpoints:
+    - port: http
+      honorLabels: false
+      interval: 30s
+      scrapeTimeout: 25s
+  selector:
+    matchLabels:
+      app: basalt
