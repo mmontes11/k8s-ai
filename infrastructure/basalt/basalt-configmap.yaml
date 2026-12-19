@@ -39,6 +39,12 @@ data:
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/index.md
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/examples.md
   #
+  # reasoning-effort: gemma4's chat template thinks by default. PhotoPrism's vision client never
+  # asks for reasoning and its OpenAI engine stores the first text item of a Responses payload,
+  # so thinking leaked into captions and labels ("Constraint 1: ..." checklists, "I need to
+  # describe the image..." preambles). Effort "none" keeps gemma4's thinking out of vision
+  # output; a request can still opt back in with its own reasoning effort.
+  #
   # totals-file: basalt keeps the request/token totals next to the config file by default, but
   # /config is a read-only ConfigMap mount, so the server logs a "Read-only file system" warning
   # after every request. The totals go to the /data PVC instead: dedicated, writable, persistent.
@@ -61,6 +67,7 @@ data:
           "max-context": 262144,
           "kv": "fp8",
           "vision": "dynamic",
+          "reasoning-effort": "none",
           "idle-sleep": 3600
         }
       ],
