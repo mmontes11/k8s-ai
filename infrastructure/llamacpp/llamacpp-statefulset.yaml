@@ -24,7 +24,7 @@ spec:
 
       initContainers:
       - name: init
-        image: ghcr.io/ggml-org/llama.cpp:full-cuda13-v1.1.1
+        image: ghcr.io/ggml-org/llama.cpp:full-cuda13-v1.2.0
         env:
         - name: LLAMA_CACHE
           value: /models
@@ -58,7 +58,7 @@ spec:
   
       containers:
       - name: llama-server
-        image: ghcr.io/ggml-org/llama.cpp:full-cuda13-v1.1.1
+        image: ghcr.io/ggml-org/llama.cpp:full-cuda13-v1.2.0
         env:
         - name: LLAMA_CACHE
           value: /models
