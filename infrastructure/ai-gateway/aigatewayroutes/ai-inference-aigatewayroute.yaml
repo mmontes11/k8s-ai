@@ -98,6 +98,19 @@ spec:
       timeouts:
         request: 60m
       modelsOwnedBy: basalt
+    - matches:
+        - headers:
+            - name: x-ai-eg-model
+              type: Exact
+              value: muse-glimmer-30b
+      backendRefs:
+        - name: basalt
+          priority: 0
+        - name: llamacpp
+          priority: 1
+      timeouts:
+        request: 60m
+      modelsOwnedBy: basalt
     # Fallback: any model name not matched above still reaches the llama.cpp
     # router (its own model-not-found error beats the gateway's 404); it is
     # not advertised in /v1/models.
