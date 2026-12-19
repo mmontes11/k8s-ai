@@ -102,7 +102,7 @@ spec:
         - headers:
             - name: x-ai-eg-model
               type: Exact
-              value: muse-glimmer-30b
+              value: muse-glimmer-1.5:30b
       backendRefs:
         - name: basalt
           priority: 0
