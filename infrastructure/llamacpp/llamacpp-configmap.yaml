@@ -67,11 +67,6 @@ data:
     cache-type-v=q8_0
     spec-type=draft-mtp
     spec-draft-n-max=2
-    # chat-template-kwargs: gemma4's chat template thinks by default. PhotoPrism's vision client
-    # never asks for reasoning and its OpenAI engine stores the first text item of a Responses
-    # payload, so thinking leaked into captions and labels. enable_thinking:false keeps gemma4's
-    # thinking out of vision output when llamacpp serves it as the basalt downscale fallback; a
-    # request can still opt back in with its own enable_thinking.
     chat-template-kwargs={"enable_thinking": false}
 
     [qwen3-coder:30b-instruct]
