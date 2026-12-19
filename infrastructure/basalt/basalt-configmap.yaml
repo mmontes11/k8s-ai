@@ -70,7 +70,6 @@ data:
           "gpu": "0",
           "max-context": 1048576,
           "kv": "nvfp4",
-          "vision": "dynamic",
           "idle-sleep": 3600
         }
       ],
