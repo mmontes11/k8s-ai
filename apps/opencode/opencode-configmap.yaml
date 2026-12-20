@@ -8,15 +8,14 @@ data:
   # An explicit buffer is honoured verbatim (share of the window), so one
   # value fits every model. With "10%":
   #
-  #   muse-glimmer-1.5:30b    262144 - 26214 = 235930 (90.0%)
-  #   qwen36:35b-ctx256k      262144 - 26214 = 235930 (90.0%)
-  #   qwen38:27b-q4-ctx157k   160768 - 16077 = 144691 (90.0%)
-  #   qwen38:27b-q5-ctx90k     92160 -  9216 =  82944 (90.0%)
-  #   qwen4:35b-a3b           184320 - 18432 = 165888 (90.0%)
+  #   muse-glimmer-1.5:30b    1048576 - 104858 = 943718 (90.0%)
+  #   qwen38:27b-q4-ctx157k    160768 -  16077 = 144691 (90.0%)
+  #   qwen38:27b-q5-ctx90k      92160 -   9216 =  82944 (90.0%)
+  #   qwen4:35b-a3b           1048576 - 104858 = 943718 (90.0%)
   #
   # Trade-offs: compaction starts at 90% of the window (later than the unset
   # default's 85%/82.2% start, so more of the context stays usable), and the
-  # summary gets at most the buffer-sized room at the threshold (9216-26214
+  # summary gets at most the buffer-sized room at the threshold (9216-104858
   # output tokens) — enough room for a large task's summarization. Overflow
   # is impossible: v2 fits each request's max output to the room left in the
   # window, and a "too long" rejection recovers once via auto compaction plus
@@ -71,7 +70,7 @@ data:
               "limit": {
                 "context": 1048576,
                 "input": 1048576,
-                "output": 32768
+                "output": 65536
               }
             },
             "qwen38:27b-q4-ctx157k": {
@@ -98,8 +97,8 @@ data:
             "qwen4:35b-a3b": {
               "name": "qwen4:35b-a3b",
               "limit": {
-                "context": 184320,
-                "input": 184320,
+                "context": 1048576,
+                "input": 1048576,
                 "output": 65536
               }
             },
