@@ -25,6 +25,7 @@ spec:
       initContainers:
       - name: init
         image: ghcr.io/ggml-org/llama.cpp:full-cuda13-v1.2.0
+        # See: https://huggingface.co/docs/huggingface_hub/main/en/package_reference/environment_variable
         env:
         - name: LLAMA_CACHE
           value: /models
@@ -37,8 +38,8 @@ spec:
               key: HF_TOKEN
         - name: HF_HUB_VERBOSITY
           value: debug
-        - name: HF_HUB_DISABLE_XET
-          value: "1"
+        # - name: HF_HUB_DISABLE_XET
+        #   value: "1"
         command:
           - /bin/bash
         args:

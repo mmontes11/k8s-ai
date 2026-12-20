@@ -28,6 +28,7 @@ spec:
       - name: init
         image: ghcr.io/mmontes11/basalt:v0.10.0
         imagePullPolicy: Always
+        # See: https://huggingface.co/docs/huggingface_hub/main/en/package_reference/environment_variable
         env:
         - name: HF_HOME
           value: /models
@@ -38,8 +39,8 @@ spec:
               key: HF_TOKEN
         - name: HF_HUB_VERBOSITY
           value: debug
-        - name: HF_HUB_DISABLE_XET
-          value: "1"
+        # - name: HF_HUB_DISABLE_XET
+        #   value: "1"
         command:
           - /bin/bash
         args:
