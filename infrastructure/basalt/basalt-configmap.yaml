@@ -7,17 +7,32 @@ data:
     #!/bin/bash
     set -e
 
-    hf download jesdga/Qwen4-35B-A3B-Basalt \
-      Qwen4-35B-A3B-NVFP4.basalt \
-      --local-dir /models/jesdga/Qwen4-35B-A3B-Basalt
+    # hf download --local-dir trusts the cached etag metadata: when a transfer
+    # is cut short (dropped connection) the file can be left short while the
+    # metadata says "complete", and every later run skips it - the server then
+    # fails the slot with "truncated (X of Y bytes)". Check each file's size
+    # against what the Hub reports and re-download on mismatch.
+    fetch() {
+      local repo="$1" file="$2" dir="$3"
+      local want got
+      want=$(curl -fsSL "https://huggingface.co/api/models/${repo}?blobs=true" |
+        python3 -c 'import json, sys; print(next(s["size"] for s in json.load(sys.stdin)["siblings"] if s["rfilename"] == sys.argv[1]))' "$file")
+      hf download "$repo" "$file" --local-dir "$dir"
+      got=$(stat -c %s "${dir}/${file}")
+      if [[ "$got" == "$want" ]]; then
+        return 0
+      fi
+      echo "${file}: ${got} bytes on disk, ${want} on the Hub - re-downloading" >&2
+      rm -f "${dir}/${file}"
+      rm -rf "${dir}/.cache/huggingface/download"
+      hf download "$repo" "$file" --local-dir "$dir"
+      got=$(stat -c %s "${dir}/${file}")
+      [[ "$got" == "$want" ]]
+    }
 
-    hf download jesdga/Gemma-4-Basalt \
-      Gemma-4-26B-A4B-it-NVFP4-F8.basalt \
-      --local-dir /models/jesdga/Gemma-4-Basalt
-
-    hf download jesdga/Muse-Glimmer-1.5-Basalt \
-      Muse-Glimmer-1.5-30B-NVFP4.basalt \
-      --local-dir /models/jesdga/Muse-Glimmer-1.5-Basalt
+    fetch jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt /models/jesdga/Qwen4-35B-A3B-Basalt
+    fetch jesdga/Gemma-4-Basalt Gemma-4-26B-A4B-it-NVFP4-F8.basalt /models/jesdga/Gemma-4-Basalt
+    fetch jesdga/Muse-Glimmer-1.5-Basalt Muse-Glimmer-1.5-30B-NVFP4.basalt /models/jesdga/Muse-Glimmer-1.5-Basalt
 
   # One-off community benchmark: uncomment the StatefulSet's BENCHMARK block to swap the
   # server for this script; the row lands under /data/community, then it is committed
