@@ -68,8 +68,8 @@ data:
             "muse-glimmer-1.5:30b": {
               "name": "muse-glimmer-1.5:30b",
               "limit": {
-                "context": 1048576,
-                "input": 1048576,
+                "context": 768000,
+                "input": 768000,
                 "output": 65536
               }
             },
@@ -97,8 +97,8 @@ data:
             "qwen4:35b-a3b": {
               "name": "qwen4:35b-a3b",
               "limit": {
-                "context": 1048576,
-                "input": 1048576,
+                "context": 184320,
+                "input": 184320,
                 "output": 65536
               }
             },
