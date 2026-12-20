@@ -142,7 +142,7 @@ data:
     model=/models/unsloth/Muse-Glimmer-1.5-30B-GGUF/Muse-Glimmer-1.5-30B-NVFP4.gguf
     model-draft=/models/unsloth/Muse-Glimmer-1.5-30B-GGUF/dflash/dflash-Muse-Glimmer-1.5-30B-NVFP4.gguf
     alias=muse-glimmer-1.5:30b
-    ctx-size=262144
+    ctx-size=1048576
     parallel=1
     cache-type-k=q8_0
     cache-type-v=q8_0
@@ -154,4 +154,4 @@ data:
     repeat-penalty=1.0
     spec-type=draft-dflash2
     spec-draft-n-max=15
-    chat-template-kwargs={"reasoning_effort": "xhigh"}
+    chat-template-kwargs={"preserve_thinking": true, "reasoning_effort": "high"}
