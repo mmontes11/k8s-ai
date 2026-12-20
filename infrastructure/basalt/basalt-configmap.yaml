@@ -7,27 +7,46 @@ data:
     #!/bin/bash
     set -e
 
-    # hf download --local-dir trusts the cached etag metadata: when a transfer
-    # is cut short (dropped connection) the file can be left short while the
-    # metadata says "complete", and every later run skips it - the server then
-    # fails the slot with "truncated (X of Y bytes)". Check each file's size
-    # against what the Hub reports and re-download on mismatch.
+    # hf download --local-dir trusts its own resume bookkeeping over the bytes
+    # on disk: a download killed mid-transfer can leave a file of the right size
+    # with holes in it, and later runs then skip it - the server fails the slot
+    # with a confusing error (truncated pack, or unreadable meta/vocab). Verify
+    # every file against the size and SHA-256 the Hub reports, and re-download
+    # from scratch on mismatch.
+    check() {
+      local path="$1" want_size="$2" want_sha="$3"
+      local got_size got_sha
+      got_size=$(stat -c %s "$path" 2>/dev/null || echo 0)
+      if [[ "$got_size" != "$want_size" ]]; then
+        echo "${path}: ${got_size} bytes, expected ${want_size}" >&2
+        return 1
+      fi
+      if [[ -n "$want_sha" ]]; then
+        got_sha=$(sha256sum "$path" | cut -d' ' -f1)
+        if [[ "$got_sha" != "$want_sha" ]]; then
+          echo "${path}: sha256 ${got_sha}, expected ${want_sha}" >&2
+          return 1
+        fi
+      fi
+      return 0
+    }
+
     fetch() {
       local repo="$1" file="$2" dir="$3"
-      local want got
-      want=$(curl -fsSL "https://huggingface.co/api/models/${repo}?blobs=true" |
-        python3 -c 'import json, sys; print(next(s["size"] for s in json.load(sys.stdin)["siblings"] if s["rfilename"] == sys.argv[1]))' "$file")
+      local meta want_size want_sha
+      meta=$(curl -fsSL "https://huggingface.co/api/models/${repo}?blobs=true" |
+        python3 -c 'import json, sys; s = next(s for s in json.load(sys.stdin)["siblings"] if s["rfilename"] == sys.argv[1]); print(s["size"], s.get("lfs", {}).get("sha256", ""))' "$file")
+      want_size=${meta%% *}
+      want_sha=${meta#* }
       hf download "$repo" "$file" --local-dir "$dir"
-      got=$(stat -c %s "${dir}/${file}")
-      if [[ "$got" == "$want" ]]; then
+      if check "${dir}/${file}" "$want_size" "$want_sha"; then
         return 0
       fi
-      echo "${file}: ${got} bytes on disk, ${want} on the Hub - re-downloading" >&2
+      echo "${file}: verification failed - re-downloading from scratch" >&2
       rm -f "${dir}/${file}"
       rm -rf "${dir}/.cache/huggingface/download"
       hf download "$repo" "$file" --local-dir "$dir"
-      got=$(stat -c %s "${dir}/${file}")
-      [[ "$got" == "$want" ]]
+      check "${dir}/${file}" "$want_size" "$want_sha"
     }
 
     fetch jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt /models/jesdga/Qwen4-35B-A3B-Basalt
