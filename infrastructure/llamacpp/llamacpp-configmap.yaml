@@ -11,10 +11,6 @@ data:
       --local-dir /models/unsloth/gemma-4-26B-A4B-it-GGUF \
       --include "*MXFP4_MOE*" "*mtp-*" "*mmproj-BF16*"
 
-    hf download unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF \
-      --local-dir /models/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF \
-      --include "*UD-Q4_K_XL*"
-
     hf download unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF \
       --local-dir /models/unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF \
       --include "*UD-Q4_K_XL*" "*mmproj-BF16*"
@@ -72,14 +68,6 @@ data:
     spec-type=draft-mtp
     spec-draft-n-max=2
     chat-template-kwargs={"enable_thinking": false}
-
-    [qwen3-coder:30b-instruct]
-    model=/models/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF/Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf
-    alias=qwen3-coder:30b-instruct
-    ctx-size=32768
-    cache-type-k=q8_0
-    cache-type-v=q8_0
-    cache-reuse=256
 
     [qwen3-vl:30b-instruct]
     model=/models/unsloth/Qwen3-VL-30B-A3B-Instruct-GGUF/Qwen3-VL-30B-A3B-Instruct-UD-Q4_K_XL.gguf
