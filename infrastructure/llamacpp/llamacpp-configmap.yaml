@@ -166,3 +166,4 @@ data:
     repeat-penalty=1.0
     spec-type=draft-dflash2
     spec-draft-n-max=15
+    chat-template-kwargs={"reasoning_effort": "xhigh"}
