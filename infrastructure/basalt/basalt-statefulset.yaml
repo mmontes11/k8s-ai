@@ -112,7 +112,7 @@ spec:
       accessModes: [ "ReadWriteOnce" ]
       resources:
         requests:
-          storage: 1Gi
+          storage: 3Gi
       storageClassName: topolvm
   - metadata:
       name: models
@@ -120,5 +120,5 @@ spec:
       accessModes: [ "ReadWriteOnce" ]
       resources:
         requests:
-          storage: 100Gi
+          storage: 300Gi
       storageClassName: topolvm
