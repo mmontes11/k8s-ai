@@ -69,16 +69,8 @@ data:
             "muse-glimmer-1.5:30b": {
               "name": "muse-glimmer-1.5:30b",
               "limit": {
-                "context": 262144,
-                "input": 262144,
-                "output": 32768
-              }
-            },
-            "qwen36:35b-ctx256k": {
-              "name": "qwen36:35b-ctx256k",
-              "limit": {
-                "context": 262144,
-                "input": 262144,
+                "context": 1048576,
+                "input": 1048576,
                 "output": 32768
               }
             },
