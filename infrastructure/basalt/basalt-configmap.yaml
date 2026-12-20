@@ -8,16 +8,16 @@ data:
     set -e
 
     hf download jesdga/Qwen4-35B-A3B-Basalt \
-      Qwen4-35B-A3B-NVFP4.basalt \
-      --local-dir /models/jesdga/Qwen4-35B-A3B-Basalt
+      --local-dir /models/jesdga/Qwen4-35B-A3B-Basalt \
+      --include "Qwen4-35B-A3B-NVFP4.basalt"
 
     hf download jesdga/Gemma-4-Basalt \
-      Gemma-4-26B-A4B-it-NVFP4-F8.basalt \
-      --local-dir /models/jesdga/Gemma-4-Basalt
+      --local-dir /models/jesdga/Gemma-4-Basalt \
+      --include "Gemma-4-26B-A4B-it-NVFP4-F8.basalt"
 
     hf download jesdga/Muse-Glimmer-1.5-Basalt \
-      Muse-Glimmer-1.5-30B-NVFP4.basalt \
-      --local-dir /models/jesdga/Muse-Glimmer-1.5-Basalt
+      --local-dir /models/jesdga/Muse-Glimmer-1.5-Basalt \
+      --include "Muse-Glimmer-1.5-30B-NVFP4.basalt"
 
   # One-off community benchmark: uncomment the StatefulSet's BENCHMARK block to swap the
   # server for this script; the row lands under /data/community, then it is committed
