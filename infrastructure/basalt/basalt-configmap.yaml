@@ -68,8 +68,8 @@ data:
           "alias": "muse-glimmer-1.5:30b",
           "model": "/models/jesdga/Muse-Glimmer-1.5-Basalt/Muse-Glimmer-1.5-30B-NVFP4.basalt",
           "gpu": "0",
-          "max-context": 1048576,
-          "kv": "nvfp4",
+          "max-context": 716800,
+          "kv": "fp8",
           "idle-sleep": 3600
         }
       ],

@@ -142,7 +142,7 @@ data:
     model=/models/unsloth/Muse-Glimmer-1.5-30B-GGUF/Muse-Glimmer-1.5-30B-NVFP4.gguf
     model-draft=/models/unsloth/Muse-Glimmer-1.5-30B-GGUF/dflash/dflash-Muse-Glimmer-1.5-30B-NVFP4.gguf
     alias=muse-glimmer-1.5:30b
-    ctx-size=768000
+    ctx-size=716800
     parallel=1
     cache-type-k=q8_0
     cache-type-v=q8_0

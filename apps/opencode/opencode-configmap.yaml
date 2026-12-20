@@ -68,8 +68,8 @@ data:
             "muse-glimmer-1.5:30b": {
               "name": "muse-glimmer-1.5:30b",
               "limit": {
-                "context": 768000,
-                "input": 768000,
+                "context": 716800,
+                "input": 716800,
                 "output": 65536
               }
             },
