@@ -20,9 +20,13 @@ data:
   # is impossible: v2 fits each request's max output to the room left in the
   # window, and a "too long" rejection recovers once via auto compaction plus
   # retry. limit.output (32768) is a plain cap; the V1-era `<= buffer`
-  # invariant no longer applies. 32768 also bounds the thinking budget the
-  # backends derive from the output cap (basalt: 75% of it, 24576 tokens),
-  # instead of letting a small-prompt muse request be granted ~536k.
+  # invariant no longer applies. It is a guardrail, not a speed lever: it
+  # does not change TTFT, prefill or tokens/s, and in live basalt logs the
+  # cap (65536) bound 84/85 requests yet no generation exceeded 11326
+  # tokens. Lowering it only halves the worst case — basalt derives a
+  # thinking budget of 75% of the cap (24576 instead of 49152 tokens) for
+  # opencode, which always sends this as max_tokens. Other gateway clients
+  # that send no cap (e.g. Open WebUI) are unaffected by this.
   #
   # Standardization rule: for a model served by both basalt and llamacpp,
   # limit.context/input must be the SMALLER of the two backends'
