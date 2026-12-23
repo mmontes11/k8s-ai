@@ -54,9 +54,13 @@ data:
   #           already loads with int8 (docs/models/qwen4-35b-a3b.md#kv-cache-formats).
   #           kv-disk was not used: it needs kv int8 + explicit kv-resident
   #           + one conversation, which this multi-model router is not.
-  #   muse:  spec 16 pinned (DFlash 2 default). kv fp8 / 716800 kept:
-  #           int8 KV costs ~0.3 GiB more at this context and the 8-bit
-  #           (MXFP8) pack needs 26.8 GiB of weights, over the card.
+  #   muse:  spec 16 pinned. The drafter is the pack's fixed DFlash 2
+  #           block (16, from the pack's dflash.block_size), so there is
+  #           no drafter choice to pin: --drafter is registered for
+  #           qwen4exp only (data/flags.toml) and must not be added here.
+  #           kv fp8 / 716800 kept: int8 KV costs ~0.3 GiB more at this
+  #           context and the 8-bit (MXFP8) pack needs 26.8 GiB of
+  #           weights, over the card.
   #   gemma4: kv fp8 kept; drafting is the pack's assistant drafter
   #           (no spec/drafter pin: its default is pack-defined).
   # Tensor mode is two-card only, so it does not apply here. These keys are
