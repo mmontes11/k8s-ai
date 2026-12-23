@@ -46,12 +46,12 @@ data:
   # Basalt v0.11.0 review (LAB-436), single RTX PRO 4000 SFF 24 GiB card.
   # All three packs are already NVFP4 weights. Drafting/KV are now set
   # explicitly instead of relying on defaults:
-  #   qwen4:  DFlash 2 drafter (the published pack's default on one card),
-  #           spec 8 (the v0.11.0 default; 32 only helps repeating series /
-  #           fixed-width decimals and is left off for chat/code), and
-  #           KV nvfp4 instead of int8: 7.0 vs 11.8 KiB/token, so the 1M
-  #           context leaves ~5.9 GiB more VRAM for experts, at a documented
-  #           +0.004..0.008 KLD vs int8 (docs/models/qwen4-35b-a3b.md#kv-cache-formats).
+  #   qwen4:  DFlash 2 drafter (the published pack's default on one card)
+  #           and spec 8 (the v0.11.0 default; 32 only helps repeating
+  #           series / fixed-width decimals and is left off for chat/code).
+  #           KV stays int8: nvfp4 would halve KV bytes (7.0 vs 11.8
+  #           KiB/token) but costs +0.004..0.008 KLD and the 1M context
+  #           already loads with int8 (docs/models/qwen4-35b-a3b.md#kv-cache-formats).
   #           kv-disk was not used: it needs kv int8 + explicit kv-resident
   #           + one conversation, which this multi-model router is not.
   #   muse:  spec 16 pinned (DFlash 2 default). kv fp8 / 716800 kept:
@@ -71,7 +71,7 @@ data:
           "model": "/models/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt",
           "gpu": "0",
           "max-context": 1048576,
-          "kv": "nvfp4",
+          "kv": "int8",
           "drafter": "dflash2",
           "spec": 8,
           "idle-sleep": 3600
