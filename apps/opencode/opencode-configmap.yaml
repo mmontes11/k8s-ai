@@ -8,14 +8,14 @@ data:
   # An explicit buffer is honoured verbatim (share of the window), so one
   # value fits every model. With "10%":
   #
-  #   muse-glimmer-1.5:30b    716800 - 71680 = 645120 (90.0%)
+  #   muse-glimmer-1.5:30b    645120 - 64512 = 580608 (90.0%)
   #   qwen38:27b-q4-ctx157k    160768 - 16077 = 144691 (90.0%)
   #   qwen38:27b-q5-ctx90k      92160 -   9216 =  82944 (90.0%)
   #   qwen4:35b-a3b           184320 - 18432 = 165888 (90.0%)
   #
   # Trade-offs: compaction starts at 90% of the window (later than the unset
   # default's 85%/82.2% start, so more of the context stays usable), and the
-  # summary gets at most the buffer-sized room at the threshold (9216-71680
+  # summary gets at most the buffer-sized room at the threshold (9216-64512
   # output tokens) — enough room for a large task's summarization. Overflow
   # is impossible: v2 fits each request's max output to the room left in the
   # window, and a "too long" rejection recovers once via auto compaction plus
@@ -32,7 +32,7 @@ data:
   # limit.context/input must be the SMALLER of the two backends'
   # max-context / ctx-size, or a session that fits on basalt is rejected
   # when the gateway falls back to llamacpp. So qwen4 is 184320 (llamacpp's
-  # ctx-size), not basalt's 1048576, and muse is 716800 on both.
+  # ctx-size), not basalt's 1048576, and muse is 645120 on both.
   # opencode cannot discover it: openai-compatible providers never query the endpoint.
   opencode.json: |
     {
@@ -78,8 +78,8 @@ data:
             "muse-glimmer-1.5:30b": {
               "name": "muse-glimmer-1.5:30b",
               "limit": {
-                "context": 655360,
-                "input": 655360,
+                "context": 645120,
+                "input": 645120,
                 "output": 32768
               }
             },
