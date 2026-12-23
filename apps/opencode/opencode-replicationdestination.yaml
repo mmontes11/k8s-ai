@@ -20,9 +20,10 @@ spec:
         memory: 3.5Gi
       limits:
         memory: 6Gi
-    # Match the source cache: the restic repository cache already uses
-    # 10.19 GiB, so the generic 5Gi cache would fail with ENOSPC on restore.
-    cacheCapacity: 20Gi
+    # Match the source cache (40Gi): the restic repository cache already
+    # uses 10.19 GiB and grows ~0.45 GiB/day, so the generic 5Gi cache
+    # would fail with ENOSPC on restore.
+    cacheCapacity: 40Gi
     cacheAccessModes:
       - ReadWriteOnce
     customCA:
