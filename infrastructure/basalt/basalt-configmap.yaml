@@ -39,9 +39,29 @@ data:
     echo "Benchmark finished"
     sleep infinity
 
-  # See: 
+  # See:
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/index.md
   # https://github.com/jesdga95/basalt/blob/main/docs/configuration/examples.md
+  #
+  # Basalt v0.11.0 review (LAB-436), single RTX PRO 4000 SFF 24 GiB card.
+  # All three packs are already NVFP4 weights. Drafting/KV are now set
+  # explicitly instead of relying on defaults:
+  #   qwen4:  DFlash 2 drafter (the published pack's default on one card),
+  #           spec 8 (the v0.11.0 default; 32 only helps repeating series /
+  #           fixed-width decimals and is left off for chat/code), and
+  #           KV nvfp4 instead of int8: 7.0 vs 11.8 KiB/token, so the 1M
+  #           context leaves ~5.9 GiB more VRAM for experts, at a documented
+  #           +0.004..0.008 KLD vs int8 (docs/models/qwen4-35b-a3b.md#kv-cache-formats).
+  #           kv-disk was not used: it needs kv int8 + explicit kv-resident
+  #           + one conversation, which this multi-model router is not.
+  #   muse:  spec 16 pinned (DFlash 2 default). kv fp8 / 716800 kept:
+  #           int8 KV costs ~0.3 GiB more at this context and the 8-bit
+  #           (MXFP8) pack needs 26.8 GiB of weights, over the card.
+  #   gemma4: kv fp8 kept; drafting is the pack's assistant drafter
+  #           (no spec/drafter pin: its default is pack-defined).
+  # Tensor mode is two-card only, so it does not apply here. These keys are
+  # all valid on the v0.10.0 image still deployed; bumping the image waits
+  # for a v0.11.0 ghcr.io/mmontes11/basalt tag from docker-basalt.
   basalt_config.json: |
     {
       "version": 2,
@@ -51,7 +71,9 @@ data:
           "model": "/models/jesdga/Qwen4-35B-A3B-Basalt/Qwen4-35B-A3B-NVFP4.basalt",
           "gpu": "0",
           "max-context": 1048576,
-          "kv": "int8",
+          "kv": "nvfp4",
+          "drafter": "dflash2",
+          "spec": 8,
           "idle-sleep": 3600
         },
         {
@@ -70,6 +92,7 @@ data:
           "gpu": "0",
           "max-context": 716800,
           "kv": "fp8",
+          "spec": 16,
           "idle-sleep": 3600
         }
       ],
