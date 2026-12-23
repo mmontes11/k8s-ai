@@ -22,9 +22,10 @@ spec:
         memory: 3.5Gi
       limits:
         memory: 6Gi
-    # 20Gi fired KubePersistentVolumeFillingUp at 0.02% free on Dec 22
-    # (97% full of the old 10Gi); cache grows ~0.45 GiB/day (9.01 -> 10.20 GiB
-    # in two days), so 40Gi gives ~7 weeks of headroom. rook-ceph expands online.
+    # The old 10Gi cache fired KubePersistentVolumeFillingUp at 0.02% free
+    # on Dec 22 (97% full) before the 20Gi bump (fd54af9). Cache grows
+    # ~0.15-0.3 GiB/day over 60 days (0.87 -> 10.20 GiB) and pruning barely
+    # shrinks it, so 40Gi gives ~3-5 months of headroom. rook-ceph expands online.
     cacheCapacity: 40Gi
     cacheAccessModes:
       - ReadWriteOnce
