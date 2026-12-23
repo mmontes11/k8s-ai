@@ -26,7 +26,7 @@ spec:
 
       initContainers:
       - name: init
-        image: ghcr.io/mmontes11/basalt:v0.10.0
+        image: ghcr.io/mmontes11/basalt:v0.11.0
         imagePullPolicy: Always
         # See: https://huggingface.co/docs/huggingface_hub/main/en/package_reference/environment_variable
         env:
@@ -60,7 +60,7 @@ spec:
 
       containers:
       - name: basalt
-        image: ghcr.io/mmontes11/basalt:v0.10.0
+        image: ghcr.io/mmontes11/basalt:v0.11.0
         imagePullPolicy: Always
         args:
           - serve
