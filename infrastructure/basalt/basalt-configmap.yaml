@@ -68,7 +68,11 @@ data:
           "alias": "muse-glimmer-1.5:30b",
           "model": "/models/jesdga/Muse-Glimmer-1.5-Basalt/Muse-Glimmer-1.5-30B-NVFP4.basalt",
           "gpu": "0",
-          "max-context": 655360,
+          // Largest context the card fits: at load the engine needs ~1997 MiB fixed
+          // (reserve, rings, prompt-path buffers) plus 7680 bytes per position, and
+          // ~6746 MiB of VRAM is free after the weights. 655360 asked for 6797 MiB
+          // and was refused; 645120 (630 x 1024) leaves ~24 MiB of headroom.
+          "max-context": 645120,
           "kv": "fp8",
           "idle-sleep": 3600
         }
