@@ -11,13 +11,18 @@ spec:
     destinationPVC: home-opencode-0
     # Direct method is required to inherit tolerations from Pod.
     copyMethod: Direct
+    # Mirror the ReplicationSource mover: restoring 207 GiB / 3.8M files
+    # peaks at ~2.7 GiB, so the generic 300Mi request / 4Gi limit would
+    # risk an OOM kill, and a 1-CPU request did not fit compute-xlarge.
     moverResources:
       requests:
-        cpu: 1
-        memory: 300Mi
+        cpu: 500m
+        memory: 3.5Gi
       limits:
-        memory: 4Gi
-    cacheCapacity: 5Gi
+        memory: 6Gi
+    # Match the source cache: the restic repository cache already uses
+    # 10.19 GiB, so the generic 5Gi cache would fail with ENOSPC on restore.
+    cacheCapacity: 20Gi
     cacheAccessModes:
       - ReadWriteOnce
     customCA:
