@@ -45,6 +45,21 @@ data:
   basalt_config.json: |
     {
       "version": 2,
+      // Disk tier of the conversation cache (default: off). Conversations of
+      // at least 8192 tokens are written, per model, to the server-injected
+      // $HOME/.cache/basalt/<id>/conversations dir (/data/.cache/...) on a
+      // model swap, idle-sleep and exit, and read back instead of prefilling
+      // from 0 after a restart. No conversation-cache-dir: the server injects
+      // a distinct dir per model, and a shared dir is refused at start.
+      // 16384 MiB per model x 3 models = 48 GiB worst case on the 64 GiB
+      // data PVC (the engine also keeps 4 GiB of the volume free). The queue
+      // is the RAM one in-flight snapshot may hold, not a reservation; the
+      // 4096 MiB default would refuse queued snapshots larger than that,
+      // e.g. a full-context muse-glimmer conversation (~4.2 GiB).
+      "engine": {
+        "conversation-cache-disk-mib": 16384,
+        "conversation-cache-disk-queue-mib": 8192
+      },
       "models": [
         {
           "alias": "qwen4:35b-a3b",
