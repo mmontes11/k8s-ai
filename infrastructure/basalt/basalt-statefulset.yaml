@@ -23,9 +23,9 @@ spec:
         value: compute-xlarge
       securityContext:
         fsGroup: 1000
-      # 420 s: with a disk tier the server waits QUIT_DISK_S=300 s for the
-      # engine to flush conversations to disk, then 20 s terminate + 20 s kill.
-      # The 30 s default would SIGKILL it mid-write.
+      # 420s: with a disk tier the server waits QUIT_DISK_S=300s for the
+      # engine to flush conversations to disk, then 20s terminate + 20s kill.
+      # The 30s default would SIGKILL it mid-write.
       terminationGracePeriodSeconds: 420
 
       initContainers:
@@ -119,10 +119,7 @@ spec:
         requests:
           # 64 GiB: 3 models x 16384 MiB conversation disk budgets
           # (basalt_config.json engine) plus the engine's 4 GiB volume
-          # free-space floor and engine.log/totals headroom. A template
-          # change does not resize the existing data-basalt-0 PVC: expand
-          # it first (kubectl patch pvc data-basalt-0 -n ai, storage 64Gi),
-          # or writes stay refused by the free-space floor.
+          # free-space floor and engine.log/totals headroom. 
           storage: 64Gi
       storageClassName: topolvm
   - metadata:
