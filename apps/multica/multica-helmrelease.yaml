@@ -25,6 +25,8 @@ spec:
         frontendOrigin: https://multica.mmontes-internal.duckdns.org
         googleRedirectUri: https://multica.mmontes-internal.duckdns.org/auth/callback
         localUploadBaseUrl: https://multica-api.mmontes-internal.duckdns.org
+        featureFlags:
+          new_project: "true"
       resources:
         requests:
           cpu: 100m
