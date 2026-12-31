@@ -90,11 +90,12 @@ spec:
             - name: x-ai-eg-model
               type: Exact
               value: qwen4:35b-a3b
+      # Basalt only: no llamacpp fallback, so opencode may use Basalt's
+      # 1,048,576 context (llamacpp's ctx-size is 184,320). If Basalt is
+      # down, qwen4 is unavailable; muse-glimmer-1.5:30b is the fallback
+      # coding model (served by both backends).
       backendRefs:
         - name: basalt
-          priority: 0
-        - name: llamacpp
-          priority: 1
       timeouts:
         request: 60m
       modelsOwnedBy: basalt
