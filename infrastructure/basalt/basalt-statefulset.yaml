@@ -117,17 +117,17 @@ spec:
       accessModes: [ "ReadWriteOnce" ]
       resources:
         requests:
-          # 96 GiB: conversation disk budgets in basalt_config.json
-          # (qwen4 + muse-glimmer 32768 MiB each, gemma4 16384 MiB =
-          # 80 GiB worst case) plus the engine's 4 GiB volume
+          # 80 GiB: conversation disk budgets in basalt_config.json
+          # (qwen4 + muse-glimmer 32768 MiB each, gemma4 disabled =
+          # 64 GiB worst case) plus the engine's 4 GiB volume
           # free-space floor and 12 GiB engine.log/totals headroom.
           # A template change does not resize the existing
           # data-basalt-0 PVC: expand it first (kubectl patch pvc
           # data-basalt-0 -n ai --type=json -p
           # '[{"op":"replace","path":"/spec/resources/requests/storage",
-          # "value":"96Gi"}]'), then apply and restart, or writes
+          # "value":"80Gi"}]'), then apply and restart, or writes
           # stay refused by the free-space floor.
-          storage: 96Gi
+          storage: 80Gi
       storageClassName: topolvm
   - metadata:
       name: models

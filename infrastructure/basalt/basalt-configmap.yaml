@@ -52,16 +52,17 @@ data:
       // from 0 after a restart. No conversation-cache-dir: the server injects
       // a distinct dir per model, and a shared dir is refused at start.
       // Worst case: qwen4 + muse-glimmer 32768 MiB each (per-model
-      // overrides below, the only models observed filling the tier) +
-      // gemma4 16384 MiB (this engine value) = 80 GiB on the 96 GiB data
-      // PVC, leaving the engine's 4 GiB volume free-space floor plus
-      // 12 GiB headroom. The queue is the RAM one in-flight snapshot
-      // may hold, not a reservation; the 4096 MiB default would refuse
-      // queued snapshots larger than that, e.g. a full-context
-      // muse-glimmer conversation (~4.2 GiB).
+      // budgets below, the only models observed filling the tier) +
+      // gemma4 disabled = 64 GiB on the 80 GiB data PVC, leaving the
+      // engine's 4 GiB volume free-space floor plus 12 GiB headroom.
+      // No engine disk budget: every model sets its own, so a model
+      // added without one gets the default (off). The queue is the
+      // RAM one in-flight snapshot may hold, not a reservation; the
+      // 4096 MiB default would refuse queued snapshots larger than
+      // that, e.g. a full-context muse-glimmer conversation (~4.2 GiB).
       "engine": {
-        "conversation-cache-disk-mib": 16384,
-        "conversation-cache-disk-queue-mib": 8192
+        "conversation-cache-disk-queue-mib": 8192,
+        "idle-sleep": 3600
       },
       "models": [
         {
@@ -70,7 +71,6 @@ data:
           "gpu": "0",
           "max-context": 1048576,
           "kv": "int8",
-          "idle-sleep": 3600,
           "conversation-cache-disk-mib": 32768
         },
         {
@@ -81,7 +81,10 @@ data:
           "kv": "fp8",
           "vision": "dynamic",
           "reasoning-effort": "none",
-          "idle-sleep": 3600
+          // Disk conversation cache disabled: gemma4 does not use it.
+          // 0 overrides the (removed) engine budget; the RAM tier is
+          // already off.
+          "conversation-cache-disk-mib": 0
         },
         {
           "alias": "muse-glimmer-1.5:30b",
@@ -93,7 +96,6 @@ data:
           // and was refused; 645120 (630 x 1024) leaves ~24 MiB of headroom.
           "max-context": 645120,
           "kv": "fp8",
-          "idle-sleep": 3600,
           "conversation-cache-disk-mib": 32768
         }
       ],
