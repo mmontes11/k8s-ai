@@ -53,8 +53,8 @@ data:
       // a distinct dir per model, and a shared dir is refused at start.
       // Worst case: qwen4 + muse-glimmer 32768 MiB each (per-model
       // budgets below, the only models observed filling the tier) +
-      // gemma4 disabled = 64 GiB on the 80 GiB data PVC, leaving the
-      // engine's 4 GiB volume free-space floor plus 12 GiB headroom.
+      // gemma4 disabled = 64 GiB on the 100 GiB data PVC, leaving the
+      // engine's 4 GiB volume free-space floor plus 32 GiB headroom.
       // No engine disk budget: every model sets its own, so a model
       // added without one gets the default (off). The queue is the
       // RAM one in-flight snapshot may hold, not a reservation; the
