@@ -1,5 +1,6 @@
-# The qwen4 rule sends traffic to basalt (priority 0) with llamacpp as the
-# priority-1 fallback, but Envoy's priority LB only falls through when the
+# The dual-backend rules (muse-glimmer-1.5:30b, gemma4:26b-a4b) send traffic
+# to basalt (priority 0) with llamacpp as the priority-1 fallback, but Envoy's
+# priority LB only falls through when the
 # selected priority offers no usable host: a scaled-down basalt still
 # resolves through its ClusterIP, so every request keeps failing against
 # priority 0 and llamacpp never sees a single one. A retry policy is what

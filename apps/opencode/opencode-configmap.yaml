@@ -11,7 +11,7 @@ data:
   #   muse-glimmer-1.5:30b    645120 - 64512 = 580608 (90.0%)
   #   qwen38:27b-q4-ctx157k    160768 - 16077 = 144691 (90.0%)
   #   qwen38:27b-q5-ctx90k      92160 -   9216 =  82944 (90.0%)
-  #   qwen4:35b-a3b           184320 - 18432 = 165888 (90.0%)
+  #   qwen4:35b-a3b           1048576 - 104858 = 943718 (90.0%)
   #
   # Trade-offs: compaction starts at 90% of the window (later than the unset
   # default's 85%/82.2% start, so more of the context stays usable), and the
@@ -31,8 +31,12 @@ data:
   # Standardization rule: for a model served by both basalt and llamacpp,
   # limit.context/input must be the SMALLER of the two backends'
   # max-context / ctx-size, or a session that fits on basalt is rejected
-  # when the gateway falls back to llamacpp. So qwen4 is 184320 (llamacpp's
-  # ctx-size), not basalt's 1048576, and muse is 645120 on both.
+  # when the gateway falls back to llamacpp. Muse is 645120 on both.
+  # Qwen4 is the exception: the gateway routes it to basalt only (no
+  # llamacpp fallback), so it uses basalt's 1048576 — if basalt is down,
+  # qwen4 is unavailable and muse is the fallback coding model. Do not
+  # re-add the llamacpp fallback without re-capping qwen4 to llamacpp's
+  # ctx-size (184320; the llamacpp models.ini entry is kept for that).
   # opencode cannot discover it: openai-compatible providers never query the endpoint.
   opencode.json: |
     {
@@ -107,8 +111,8 @@ data:
             "qwen4:35b-a3b": {
               "name": "qwen4:35b-a3b",
               "limit": {
-                "context": 184320,
-                "input": 184320,
+                "context": 1048576,
+                "input": 1048576,
                 "output": 32768
               }
             }
