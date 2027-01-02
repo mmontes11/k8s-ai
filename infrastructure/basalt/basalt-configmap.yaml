@@ -71,6 +71,7 @@ data:
           "gpu": "0",
           "max-context": 1048576,
           "kv": "int8",
+          "reasoning-effort": "max",
           "conversation-cache-disk-mib": 32768
         },
         {
@@ -96,6 +97,7 @@ data:
           // and was refused; 645120 (630 x 1024) leaves ~24 MiB of headroom.
           "max-context": 645120,
           "kv": "fp8",
+          "reasoning-effort": "max",
           "conversation-cache-disk-mib": 32768
         }
       ],
